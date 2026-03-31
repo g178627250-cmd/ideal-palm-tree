@@ -1,0 +1,891 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>瑾宝宝对话助手</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='64'%20height='64'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='14'%20fill='%2300ADD8'/%3E%3Ctext%20x='32'%20y='41'%20text-anchor='middle'%20font-family='Segoe%20UI,%20Arial,%20sans-serif'%20font-size='28'%20font-weight='700'%20fill='white'%3EGo%3C/text%3E%3C/svg%3E"
+    />
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family:
+          system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
+        background: #0f172a;
+        color: #e5e7eb;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        padding: 16px;
+      }
+      .card {
+        width: 100%;
+        max-width: 900px;
+        background: #020617;
+        border-radius: 16px;
+        border: 1px solid #1f2937;
+        box-shadow: 0 20px 40px rgba(15, 23, 42, 0.6);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      .card-header {
+        padding: 16px 20px;
+        border-bottom: 1px solid #1f2937;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .title {
+        font-size: 18px;
+        font-weight: 600;
+      }
+      .subtitle {
+        font-size: 12px;
+        color: #9ca3af;
+        margin-top: 4px;
+      }
+      .badge {
+        font-size: 11px;
+        padding: 2px 8px;
+        border-radius: 999px;
+        border: 1px solid #22c55e55;
+        color: #bbf7d0;
+        background: #16653455;
+      }
+      .card-body {
+        display: grid;
+        grid-template-columns: minmax(0, 2fr) minmax(0, 1.1fr);
+        gap: 0;
+      }
+      @media (max-width: 768px) {
+        .card-body {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+      .chat-panel {
+        border-right: 1px solid #1f2937;
+        padding: 16px 20px 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      @media (max-width: 768px) {
+        .chat-panel {
+          border-right: none;
+          border-bottom: 1px solid #1f2937;
+        }
+      }
+      .chat-window {
+        flex: 1;
+        min-height: 220px;
+        max-height: 420px;
+        overflow-y: auto;
+        padding-right: 4px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        scrollbar-width: thin;
+      }
+      .msg-row {
+        display: flex;
+        gap: 8px;
+      }
+      .msg-row.user {
+        justify-content: flex-end;
+      }
+      .msg-bubble {
+        max-width: 80%;
+        padding: 8px 10px;
+        border-radius: 12px;
+        font-size: 14px;
+        line-height: 1.5;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+      .msg-user {
+        background: #2563eb;
+        color: #e5e7eb;
+        border-bottom-right-radius: 4px;
+      }
+      .msg-bot {
+        background: #020617;
+        border: 1px solid #1f2937;
+        color: #e5e7eb;
+        border-bottom-left-radius: 4px;
+      }
+      .msg-meta {
+        font-size: 11px;
+        color: #6b7280;
+        margin-top: 2px;
+      }
+      .input-area {
+        margin-top: 4px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      textarea {
+        width: 100%;
+        min-height: 70px;
+        resize: vertical;
+        border-radius: 10px;
+        border: 1px solid #1f2937;
+        background: #020617;
+        color: #e5e7eb;
+        padding: 8px 10px;
+        font-size: 14px;
+        outline: none;
+      }
+      textarea:focus {
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 1px #1d4ed8;
+      }
+      .btn-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        align-items: center;
+      }
+      .btn-group {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      button {
+        border: none;
+        border-radius: 999px;
+        padding: 6px 14px;
+        font-size: 13px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        background: #111827;
+        color: #e5e7eb;
+        border: 1px solid #1f2937;
+        transition:
+          background 0.15s,
+          border-color 0.15s,
+          transform 0.05s;
+      }
+      button:hover {
+        background: #1f2937;
+        border-color: #374151;
+      }
+      button:active {
+        transform: scale(0.97);
+      }
+      .btn-primary {
+        background: #2563eb;
+        border-color: #1d4ed8;
+      }
+      .btn-primary:hover {
+        background: #1d4ed8;
+      }
+      .btn-ghost {
+        background: transparent;
+      }
+      .status-text {
+        font-size: 12px;
+        color: #9ca3af;
+      }
+      .status-text span {
+        color: #22c55e;
+      }
+      .side-panel {
+        padding: 14px 18px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        background: radial-gradient(
+          circle at top,
+          rgba(56, 189, 248, 0.12),
+          transparent 55%
+        );
+      }
+      .side-title {
+        font-size: 14px;
+        font-weight: 500;
+        margin-bottom: 2px;
+      }
+      .side-section-title {
+        font-size: 12px;
+        font-weight: 500;
+        color: #9ca3af;
+        margin-top: 4px;
+        margin-bottom: 4px;
+      }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 4px 8px;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.7);
+        border: 1px solid #1f2937;
+        font-size: 11px;
+        color: #9ca3af;
+        margin-right: 4px;
+        margin-bottom: 4px;
+      }
+      .pill-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 999px;
+        background: #22c55e;
+      }
+      .preset-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 4px;
+      }
+      .preset-chip {
+        font-size: 12px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        border: 1px solid #1f2937;
+        background: #020617;
+        color: #e5e7eb;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .preset-chip:hover {
+        background: #111827;
+      }
+      .small-muted {
+        font-size: 11px;
+        color: #6b7280;
+        margin-top: 8px;
+      }
+
+      /* ==============================
+         少女可爱风格（覆盖原样式）
+         ============================== */
+      :root {
+        --pink: #ff5ea8;
+        --pink2: #ff7ac1;
+        --purple: #8b5cf6;
+        --cyan: #22d3ee;
+        --mint: #34d399;
+        --text: #eaf0ff;
+        --muted: rgba(234, 240, 255, 0.65);
+        --cardBorder: rgba(255, 255, 255, 0.12);
+      }
+
+      body {
+        color: var(--text);
+        background:
+          radial-gradient(
+            circle at 20% 10%,
+            rgba(255, 94, 168, 0.18),
+            transparent 45%
+          ),
+          radial-gradient(
+            circle at 80% 20%,
+            rgba(139, 92, 246, 0.18),
+            transparent 45%
+          ),
+          radial-gradient(
+            circle at 60% 90%,
+            rgba(34, 211, 238, 0.14),
+            transparent 45%
+          ),
+          linear-gradient(180deg, #0b1026, #07081a);
+        position: relative;
+        overflow: hidden;
+      }
+
+      body::before {
+        content: "";
+        position: fixed;
+        inset: -30%;
+        background:
+          radial-gradient(
+            circle at 20% 20%,
+            rgba(255, 94, 168, 0.2),
+            transparent 40%
+          ),
+          radial-gradient(
+            circle at 80% 25%,
+            rgba(139, 92, 246, 0.22),
+            transparent 42%
+          ),
+          radial-gradient(
+            circle at 50% 85%,
+            rgba(34, 211, 238, 0.16),
+            transparent 45%
+          );
+        filter: blur(20px) saturate(1.2);
+        animation: floatBg 10s ease-in-out infinite alternate;
+        pointer-events: none;
+        z-index: -1;
+      }
+
+      body::after {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background-image: radial-gradient(rgba(255, 255, 255, 0.25) 1px, transparent 1px);
+        background-size: 44px 44px;
+        opacity: 0.18;
+        animation: twinkle 6s linear infinite;
+        pointer-events: none;
+        z-index: -1;
+      }
+
+      @keyframes floatBg {
+        from {
+          transform: translate3d(-1.5%, -1%, 0) scale(1);
+        }
+        to {
+          transform: translate3d(1.5%, 1.2%, 0) scale(1.04);
+        }
+      }
+
+      @keyframes twinkle {
+        0% {
+          background-position: 0 0;
+          opacity: 0.12;
+        }
+        50% {
+          background-position: 30px -30px;
+          opacity: 0.22;
+        }
+        100% {
+          background-position: 60px -60px;
+          opacity: 0.14;
+        }
+      }
+
+      .card {
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.03));
+        border-radius: 22px;
+        border: 1px solid var(--cardBorder);
+        box-shadow: 0 24px 70px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 94, 168, 0.08);
+        position: relative;
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+        backdrop-filter: blur(10px);
+      }
+
+      .card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 34px 90px rgba(0, 0, 0, 0.52), 0 0 0 1px rgba(255, 94, 168, 0.12);
+      }
+
+      .card-header {
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        background: linear-gradient(90deg, rgba(255, 94, 168, 0.1), rgba(139, 92, 246, 0.1));
+      }
+
+      .badge {
+        border-color: rgba(255, 94, 168, 0.25);
+        background: linear-gradient(90deg, rgba(255, 94, 168, 0.18), rgba(139, 92, 246, 0.18));
+        box-shadow: 0 0 24px rgba(255, 94, 168, 0.18);
+        overflow: hidden;
+        position: relative;
+      }
+
+      .badge::after {
+        content: "";
+        position: absolute;
+        top: -120%;
+        left: -60%;
+        width: 60%;
+        height: 220%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+        transform: rotate(20deg);
+        animation: badgeShine 2.8s ease-in-out infinite;
+      }
+
+      @keyframes badgeShine {
+        0%,
+        35% {
+          left: -60%;
+          opacity: 0;
+        }
+        50% {
+          opacity: 1;
+        }
+        100% {
+          left: 160%;
+          opacity: 0;
+        }
+      }
+
+      .chat-panel {
+        border-right: 1px solid rgba(255, 255, 255, 0.08);
+      }
+
+      .chat-window {
+        gap: 10px;
+      }
+
+      .chat-window::-webkit-scrollbar {
+        width: 8px;
+      }
+      .chat-window::-webkit-scrollbar-track {
+        background: rgba(255, 255, 255, 0.04);
+        border-radius: 999px;
+      }
+      .chat-window::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.12);
+        border-radius: 999px;
+      }
+      .chat-window::-webkit-scrollbar-thumb:hover {
+        background: rgba(255, 94, 168, 0.22);
+      }
+
+      .msg-bubble {
+        border-radius: 18px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+        animation: bubbleIn 0.22s ease-out both;
+      }
+
+      @keyframes bubbleIn {
+        from {
+          opacity: 0;
+          transform: translateY(8px) scale(0.98);
+          filter: blur(2px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+          filter: blur(0);
+        }
+      }
+
+      .msg-user {
+        background: linear-gradient(135deg, rgba(255, 94, 168, 0.96), rgba(139, 92, 246, 0.86));
+        color: #fff;
+        border-bottom-right-radius: 8px;
+      }
+
+      .msg-bot {
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.03));
+        color: var(--text);
+        border-bottom-left-radius: 8px;
+      }
+
+      textarea {
+        border-radius: 14px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: rgba(2, 6, 23, 0.35);
+        padding: 10px 12px;
+      }
+
+      textarea:focus {
+        border-color: rgba(255, 94, 168, 0.55);
+        box-shadow:
+          0 0 0 3px rgba(255, 94, 168, 0.16),
+          0 0 34px rgba(255, 94, 168, 0.12);
+      }
+
+      button {
+        padding: 9px 16px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        background: rgba(255, 255, 255, 0.08);
+        box-shadow: 0 14px 28px rgba(0, 0, 0, 0.18);
+        transition:
+          transform 0.06s ease,
+          box-shadow 0.18s ease,
+          border-color 0.18s ease,
+          background 0.18s ease;
+      }
+
+      button:hover {
+        border-color: rgba(255, 94, 168, 0.38);
+        background: rgba(255, 255, 255, 0.12);
+        box-shadow:
+          0 18px 34px rgba(0, 0, 0, 0.22),
+          0 0 24px rgba(255, 94, 168, 0.1);
+        transform: translateY(-1px);
+      }
+
+      button:active {
+        transform: translateY(0) scale(0.98);
+      }
+
+      button:disabled {
+        opacity: 0.68;
+      }
+
+      .btn-primary {
+        background: linear-gradient(90deg, rgba(255, 94, 168, 0.98), rgba(139, 92, 246, 0.98));
+        border-color: rgba(255, 255, 255, 0.22);
+        box-shadow:
+          0 18px 44px rgba(255, 94, 168, 0.18),
+          0 0 48px rgba(139, 92, 246, 0.12);
+      }
+
+      .btn-primary.is-loading {
+        animation: btnPulse 1.1s ease-in-out infinite;
+      }
+
+      @keyframes btnPulse {
+        0% {
+          box-shadow:
+            0 18px 44px rgba(255, 94, 168, 0.18),
+            0 0 48px rgba(139, 92, 246, 0.12);
+          transform: translateY(0);
+        }
+        50% {
+          box-shadow:
+            0 22px 58px rgba(255, 94, 168, 0.26),
+            0 0 62px rgba(139, 92, 246, 0.18);
+          transform: translateY(-1px);
+        }
+        100% {
+          box-shadow:
+            0 18px 44px rgba(255, 94, 168, 0.18),
+            0 0 48px rgba(139, 92, 246, 0.12);
+          transform: translateY(0);
+        }
+      }
+
+      .btn-ghost {
+        background: rgba(255, 255, 255, 0.04);
+        border-color: rgba(255, 255, 255, 0.12);
+      }
+
+      .status-text {
+        color: var(--muted);
+      }
+
+      .status-text span {
+        display: inline-block;
+        font-weight: 800;
+        padding: 2px 10px;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        background: rgba(255, 255, 255, 0.06);
+      }
+
+      .status-text span.loading {
+        color: rgba(255, 255, 255, 0.98);
+        border-color: rgba(255, 94, 168, 0.38);
+        background: rgba(255, 94, 168, 0.14);
+        animation: statusPulse 1s ease-in-out infinite;
+      }
+
+      .status-text span.idle {
+        color: rgba(255, 255, 255, 0.98);
+        border-color: rgba(52, 211, 153, 0.34);
+        background: rgba(52, 211, 153, 0.12);
+      }
+
+      @keyframes statusPulse {
+        0% {
+          transform: translateY(0);
+          box-shadow: 0 0 0 rgba(255, 94, 168, 0);
+        }
+        50% {
+          transform: translateY(-1px);
+          box-shadow: 0 0 22px rgba(255, 94, 168, 0.25);
+        }
+        100% {
+          transform: translateY(0);
+          box-shadow: 0 0 0 rgba(255, 94, 168, 0);
+        }
+      }
+
+      .side-panel {
+        background:
+          radial-gradient(circle at top, rgba(255, 94, 168, 0.18), transparent 55%),
+          radial-gradient(circle at 30% 0%, rgba(139, 92, 246, 0.16), transparent 45%),
+          rgba(255, 255, 255, 0.02);
+      }
+
+      .pill {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .pill-dot {
+        width: 8px;
+        height: 8px;
+        background: linear-gradient(180deg, rgba(52, 211, 153, 1), rgba(34, 197, 94, 0.9));
+        box-shadow: 0 0 20px rgba(52, 211, 153, 0.22);
+      }
+
+      .preset-chip {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.12);
+      }
+
+      .preset-chip:hover {
+        background: rgba(255, 255, 255, 0.1);
+        border-color: rgba(255, 94, 168, 0.35);
+        box-shadow:
+          0 16px 34px rgba(0, 0, 0, 0.18),
+          0 0 28px rgba(255, 94, 168, 0.1);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        body::before,
+        body::after,
+        .badge::after,
+        .msg-bubble,
+        .status-text span.loading,
+        .btn-primary.is-loading {
+          animation: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="title">瑾宝宝对话助手</div>
+          <div class="subtitle">基于 Doubao 模型的轻量级 Web 聊天界面</div>
+        </div>
+        <div class="badge">本地运行 · http://localhost:8080</div>
+      </div>
+
+      <div class="card-body">
+        <div class="chat-panel">
+          <div id="chatWindow" class="chat-window">
+            <div class="msg-row">
+              <div class="msg-bubble msg-bot">
+                嗨，我是 瑾宝宝
+                对话助手。你可以在下面输入问题，然后点击「发送」开始对话。
+              </div>
+            </div>
+          </div>
+
+          <div class="input-area">
+            <textarea
+              id="input"
+              placeholder="输入你想问的问题，Shift+Enter 换行，Enter 发送"
+            ></textarea>
+
+            <div class="btn-row">
+              <div class="btn-group">
+                <button class="btn-primary" id="sendBtn">发送</button>
+                <button class="btn-ghost" id="clearBtn">清空对话</button>
+              </div>
+              <div class="status-text" id="statusText">
+                状态：<span class="idle">空闲</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="side-panel">
+          <div>
+            <div class="side-title">快速提问</div>
+            <div class="side-section-title">点击一个示例快速开始对话</div>
+            <div class="preset-list">
+              <div
+                class="preset-chip"
+                data-text="用简单的语言给我解释一下 Go 语言的 goroutine 是什么？"
+              >
+                解释 goroutine
+              </div>
+              <div
+                class="preset-chip"
+                data-text="帮我想 3 个适合周末放松的活动，并简单说明理由。"
+              >
+                周末做什么
+              </div>
+              <div
+                class="preset-chip"
+                data-text="假设我是初学者，请一步一步教我如何写一个最简单的 HTTP 服务器。"
+              >
+                教我写 HTTP 服务器
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="side-section-title">运行信息</div>
+            <div class="pill">
+              <span class="pill-dot"></span>
+              <span>后端端口：8080</span>
+            </div>
+            <div class="pill">
+              <span>模型：</span>
+              <span>doubao-1.5-pro-32k-250115</span>
+            </div>
+            <div class="small-muted">
+              提示：如果页面一直在加载，检查后端控制台是否有 Ark API Key
+              或网络相关的错误信息。
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const chatWindow = document.getElementById("chatWindow");
+      const input = document.getElementById("input");
+      const sendBtn = document.getElementById("sendBtn");
+      const clearBtn = document.getElementById("clearBtn");
+      const statusText = document.getElementById("statusText");
+
+      function appendMessage(role, text) {
+        const row = document.createElement("div");
+        row.className = "msg-row " + (role === "user" ? "user" : "bot");
+
+        const bubble = document.createElement("div");
+        bubble.className =
+          "msg-bubble " + (role === "user" ? "msg-user" : "msg-bot");
+        bubble.textContent = text;
+
+        row.appendChild(bubble);
+        chatWindow.appendChild(row);
+        chatWindow.scrollTop = chatWindow.scrollHeight;
+        return bubble;
+      }
+
+      function setLoading(loading) {
+        if (loading) {
+          statusText.innerHTML =
+            '状态：<span class="loading">正在思考…</span>';
+          sendBtn.disabled = true;
+          clearBtn.disabled = true;
+          sendBtn.classList.add("is-loading");
+          sendBtn.textContent = "发送中...";
+        } else {
+          statusText.innerHTML = '状态：<span class="idle">空闲</span>';
+          sendBtn.disabled = false;
+          clearBtn.disabled = false;
+          sendBtn.classList.remove("is-loading");
+          sendBtn.textContent = "发送";
+        }
+      }
+
+      // 每次“发送/清空”都会递增序号，用于取消旧的渲染循环。
+      let renderSeq = 0;
+
+      function delay(ms) {
+        return new Promise((resolve) => setTimeout(resolve, ms));
+      }
+
+      async function sendMessage() {
+        const text = input.value.trim();
+        if (!text) return;
+
+        appendMessage("user", text);
+        input.value = "";
+        setLoading(true);
+
+        const seq = ++renderSeq;
+        const CHAR_DELAY_MS = 35; // 调整这里：越小越快；越大越慢
+
+        try {
+          const res = await fetch("/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ message: text }),
+          });
+
+          if (!res.ok) {
+            const errText = await res.text();
+            appendMessage("bot", "请求失败：" + errText);
+            return;
+          }
+
+          if (!res.body) {
+            appendMessage("bot", "浏览器不支持流式读取响应。");
+            return;
+          }
+
+          const botBubble = appendMessage("bot", "");
+          const reader = res.body.getReader();
+          const decoder = new TextDecoder("utf-8");
+
+          let done = false;
+
+          // 用字符（更准确：字形簇）做渲染队列，避免一次性把 chunk 全刷出来。
+          const segmenter = new Intl.Segmenter(undefined, {
+            granularity: "grapheme",
+          });
+          const queue = [];
+          let queueIndex = 0;
+
+          const renderLoop = async () => {
+            while (true) {
+              if (seq !== renderSeq) return; // 被取消：清空/新发送
+
+              if (queueIndex < queue.length) {
+                botBubble.textContent += queue[queueIndex++];
+                chatWindow.scrollTop = chatWindow.scrollHeight;
+                await delay(CHAR_DELAY_MS);
+                continue;
+              }
+
+              if (done) return;
+              await delay(8);
+            }
+          };
+
+          const renderPromise = renderLoop();
+
+          while (!done) {
+            const result = await reader.read();
+            done = result.done;
+
+            if (result.value) {
+              const chunkText = decoder.decode(result.value, { stream: !done });
+              if (chunkText) {
+                for (const seg of segmenter.segment(chunkText)) {
+                  queue.push(seg.segment);
+                }
+              }
+            }
+          }
+
+          await renderPromise;
+        } catch (err) {
+          if (seq === renderSeq) {
+            appendMessage("bot", "调用出错：" + err.message);
+          }
+        } finally {
+          if (seq === renderSeq) {
+            setLoading(false);
+          }
+        }
+      }
+
+      sendBtn.addEventListener("click", sendMessage);
+      clearBtn.addEventListener("click", () => {
+        renderSeq++;
+        chatWindow.innerHTML = "";
+        setLoading(false);
+        appendMessage("bot", "对话已清空，可以重新开始提问。");
+      });
+
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          sendMessage();
+        }
+      });
+
+      document.querySelectorAll(".preset-chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          const text =
+            chip.getAttribute("data-text") || chip.textContent.trim();
+          input.value = text;
+          input.focus();
+        });
+      });
+    </script>
+  </body>
+</html>
